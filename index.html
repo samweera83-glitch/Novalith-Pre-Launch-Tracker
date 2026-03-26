@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Launch Command - Medi Tech</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon"></div>
+                <h2>Aura Launch</h2>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-target="overview"><span class="icon">📊</span> Overview</a>
+                <a href="#" class="nav-item" data-target="gantt"><span class="icon">📈</span> Timeline (Gantt)</a>
+                <a href="#" class="nav-item" data-target="activities"><span class="icon">✓</span> Activities Board</a>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="export-data" class="btn secondary">⬇ Export Local Data</button>
+                <button id="import-data" class="btn secondary">⬆ Import Data</button>
+                <button id="reset-data" class="btn danger">⚠ Reset to Default</button>
+                <input type="file" id="file-upload" style="display: none;" accept=".json">
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="topbar">
+                <div class="header-titles">
+                    <h1>Launch Command Center</h1>
+                    <p>Pre-launch Investor & Task Tracking Dashboard</p>
+                </div>
+                <div class="header-actions">
+                    <button id="add-activity-btn" class="btn primary">+ New Activity</button>
+                </div>
+            </header>
+            
+            <div class="view-container">
+                <!-- Overview View -->
+                <section id="view-overview" class="view active">
+                    <div class="stats-grid">
+                        <div class="stat-card glassmorphism">
+                            <div class="stat-value" id="stat-total">0</div>
+                            <div class="stat-label">Total Activities</div>
+                        </div>
+                        <div class="stat-card glassmorphism">
+                            <div class="stat-value" id="stat-completed">0</div>
+                            <div class="stat-label">Validated / Closed</div>
+                        </div>
+                        <div class="stat-card glassmorphism" id="progress-card">
+                            <div class="stat-value" id="stat-progress">0%</div>
+                            <div class="stat-label">Overall Readiness</div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar-fill" id="stat-progress-bar"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-widgets">
+                        <div class="widget phase-progress-widget glassmorphism">
+                            <h3>Phase Progress</h3>
+                            <div class="phase-list" id="phase-progress-list">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                        <div class="widget status-distribution-widget glassmorphism">
+                            <h3>Activities by Status</h3>
+                            <div class="status-chart" id="status-distribution">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Gantt View -->
+                <section id="view-gantt" class="view hidden glassmorphism no-padding">
+                    <div class="gantt-container">
+                        <div class="gantt-header">
+                            <div class="gantt-title-col">Phase & Activity</div>
+                            <div class="gantt-timeline-header" id="gantt-quarters">
+                                <!-- Quarters populated by JS -->
+                            </div>
+                        </div>
+                        <div class="gantt-body" id="gantt-body">
+                            <!-- Gantt rows populated by JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Activities Board (Table) View -->
+                <section id="view-activities" class="view hidden">
+                    <div class="table-controls glassmorphism">
+                        <input type="text" id="search-input" placeholder="Search activities, people..." class="search-input">
+                        <select id="filter-phase" class="filter-select">
+                            <option value="All">All Phases</option>
+                        </select>
+                        <select id="filter-status" class="filter-select">
+                            <option value="All">All Statuses</option>
+                        </select>
+                    </div>
+                    <div class="table-wrapper glassmorphism">
+                        <table class="activities-table">
+                            <thead>
+                                <tr>
+                                    <th>Phase</th>
+                                    <th>Activity</th>
+                                    <th>Responsible</th>
+                                    <th>Start - End</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="activities-tbody">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Edit/Add Modal -->
+    <div class="modal-backdrop hidden" id="edit-modal">
+        <div class="modal glassmorphism">
+            <div class="modal-header">
+                <h3 id="modal-title">Edit Activity</h3>
+                <button class="close-btn" id="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="activity-form">
+                    <input type="hidden" id="form-id">
+                    <div class="form-group">
+                        <label>Phase</label>
+                        <input type="text" id="form-phase" required list="phase-options" class="form-input">
+                        <datalist id="phase-options">
+                            <option value="Phase 0: Seed Deployment">
+                            <option value="Phase 1: Clinical Validation">
+                            <option value="Phase 2: Regulatory & Limited Launch">
+                            <option value="Phase 3: India Market Entry">
+                            <option value="Phase 4: D2C Scale-Up">
+                            <option value="Phase 5: FDA & US Planning">
+                        </datalist>
+                    </div>
+                    <div class="form-group">
+                        <label>Activity Description</label>
+                        <input type="text" id="form-activity" required class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Responsible Person</label>
+                        <input type="text" id="form-responsible" class="form-input">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Start Quarter</label>
+                            <input type="text" id="form-start" placeholder="e.g. Q1 2026" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label>End Quarter</label>
+                            <input type="text" id="form-end" placeholder="e.g. Q2 2026" class="form-input">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Duration / Length</label>
+                            <input type="text" id="form-duration" placeholder="e.g. 3 months" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select id="form-status" class="form-input custom-select">
+                                <option value="Planning">Planning</option>
+                                <option value="Pending">Pending</option>
+                                <option value="Sourcing">Sourcing</option>
+                                <option value="In Development">In Development</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="Submitted">Submitted</option>
+                                <option value="EoI Submitted">EoI Submitted</option>
+                                <option value="Prep Phase">Prep Phase</option>
+                                <option value="Planned">Planned</option>
+                                <option value="Validated">Validated</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Remarks</label>
+                        <textarea id="form-remarks" rows="3" class="form-input"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn secondary" id="cancel-btn">Cancel</button>
+                <button class="btn primary" id="save-btn">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Toast -->
+    <div id="toast" class="toast hidden">
+        <span id="toast-message">Action successful!</span>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
